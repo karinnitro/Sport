@@ -375,10 +375,10 @@ class SportsComplexApp:
                 fg='white', bg='#4D7952', justify=tk.LEFT).pack(pady=50)
     
     def show_registration_window(self):
-        """Окно регистрации нового пользователя"""
+        """Окно регистрации нового пользователя с возможностью просмотра/скрытия пароля"""
         reg_window = tk.Toplevel(self.root)
         reg_window.title("Регистрация")
-        reg_window.geometry("500x500")
+        reg_window.geometry("500x550")
         reg_window.configure(bg='#ecf0f1')
         reg_window.transient(self.root)
         reg_window.grab_set()
@@ -403,6 +403,32 @@ class SportsComplexApp:
         confirm_password_var = tk.StringVar()
         fullname_var = tk.StringVar()
         
+        # Функция для создания поля пароля с кнопкой показа/скрытия
+        def create_password_entry(parent, textvariable):
+            frame = tk.Frame(parent, bg='white', highlightbackground='#bdc3c7', highlightthickness=1)
+            
+            # Поле ввода пароля
+            entry = tk.Entry(frame, textvariable=textvariable, font=('Arial', 11), 
+                            show='•', bg='#ecf0f1', relief='flat', bd=2, highlightthickness=0)
+            entry.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, ipady=5)
+            
+            # Кнопка показа/скрытия пароля
+            def toggle_password(entry_widget, btn):
+                if entry_widget.cget('show') == '•':
+                    entry_widget.config(show='')
+                    btn.config(text='🔒')
+                else:
+                    entry_widget.config(show='•')
+                    btn.config(text='🔓')
+            
+            toggle_btn = tk.Button(frame, text='🔓', font=('Arial', 10),
+                                bg='#ecf0f1', relief='flat', bd=2,
+                                command=lambda: toggle_password(entry, toggle_btn), 
+                                width=3, highlightthickness=0)
+            toggle_btn.pack(side=tk.RIGHT, padx=(0, 0), fill=tk.Y)
+            
+            return frame, entry
+
         # Поля формы
         row = 0
         
@@ -410,7 +436,8 @@ class SportsComplexApp:
         tk.Label(main_frame, text="ФИО*", font=('Arial', 11, 'bold'), 
                 bg='#ecf0f1', fg='#2c3e50').grid(row=row, column=0, sticky='w', pady=8)
         fullname_entry = tk.Entry(main_frame, textvariable=fullname_var, font=('Arial', 11), 
-                                width=30, bg='white')
+                                width=30, bg='white', highlightbackground='#bdc3c7', 
+                                highlightthickness=1, relief='flat', bd=0)
         fullname_entry.grid(row=row, column=1, sticky='ew', pady=8, ipady=5)
         row += 1
         
@@ -418,24 +445,33 @@ class SportsComplexApp:
         tk.Label(main_frame, text="Логин*", font=('Arial', 11, 'bold'), 
                 bg='#ecf0f1', fg='#2c3e50').grid(row=row, column=0, sticky='w', pady=8)
         login_entry = tk.Entry(main_frame, textvariable=login_var, font=('Arial', 11), 
-                            width=30, bg='white')
+                            width=30, bg='white', highlightbackground='#bdc3c7', 
+                            highlightthickness=1, relief='flat', bd=0)
         login_entry.grid(row=row, column=1, sticky='ew', pady=8, ipady=5)
         row += 1
         
         # Пароль
         tk.Label(main_frame, text="Пароль*", font=('Arial', 11, 'bold'), 
                 bg='#ecf0f1', fg='#2c3e50').grid(row=row, column=0, sticky='w', pady=8)
-        password_entry = tk.Entry(main_frame, textvariable=password_var, font=('Arial', 11), 
-                                show='•', width=30, bg='white')
-        password_entry.grid(row=row, column=1, sticky='ew', pady=8, ipady=5)
+        password_frame, password_entry = create_password_entry(main_frame, password_var)
+        password_entry.config(font=('Arial', 11))
+        password_frame.grid(row=row, column=1, sticky='ew', pady=8)
         row += 1
         
         # Подтверждение пароля
         tk.Label(main_frame, text="Подтверждение пароля*", font=('Arial', 11, 'bold'), 
                 bg='#ecf0f1', fg='#2c3e50').grid(row=row, column=0, sticky='w', pady=8)
-        confirm_password_entry = tk.Entry(main_frame, textvariable=confirm_password_var, 
-                                        font=('Arial', 11), show='•', width=30, bg='white')
-        confirm_password_entry.grid(row=row, column=1, sticky='ew', pady=8, ipady=5)
+        confirm_password_frame, confirm_password_entry = create_password_entry(main_frame, confirm_password_var)
+        confirm_password_entry.config(font=('Arial', 11))
+        confirm_password_frame.grid(row=row, column=1, sticky='ew', pady=8)
+        row += 1
+        
+        # Информация о требованиях к паролю
+        requirements_label = tk.Label(main_frame, 
+                                    text="• Пароль должен содержать минимум 4 символа\n• Рекомендуется использовать буквы и цифры",
+                                    font=('Arial', 9), bg='#ecf0f1', fg='#7f8c8d', 
+                                    justify=tk.LEFT)
+        requirements_label.grid(row=row, column=0, columnspan=2, sticky='w', pady=(5, 15))
         row += 1
         
         # Кнопки
@@ -493,13 +529,13 @@ class SportsComplexApp:
         
         # Кнопка регистрации
         register_btn = tk.Button(button_frame, text="Зарегистрироваться", 
-                            bg='#176876', fg='white', font=('Arial', 12, 'bold'),
+                            bg='#4D7952', fg='white', font=('Arial', 12, 'bold'),
                             command=register_user, padx=20, pady=10)
         register_btn.pack(side=tk.LEFT, padx=10)
         
         # Кнопка отмены
         cancel_btn = tk.Button(button_frame, text="Отмена", 
-                            bg='#8BB4C7', fg='white', font=('Arial', 12, 'bold'),
+                            bg='#C3D3C6', fg='white', font=('Arial', 12, 'bold'),
                             command=reg_window.destroy, padx=20, pady=10)
         cancel_btn.pack(side=tk.LEFT, padx=10)
         
@@ -514,6 +550,12 @@ class SportsComplexApp:
             register_user()
         
         reg_window.bind('<Return>', on_enter)
+        
+        # Добавляем обработчики Enter для всех полей
+        fullname_entry.bind('<Return>', lambda e: login_entry.focus_set())
+        login_entry.bind('<Return>', lambda e: password_entry.focus_set())
+        password_entry.bind('<Return>', lambda e: confirm_password_entry.focus_set())
+        confirm_password_entry.bind('<Return>', on_enter)
 
     def login(self):
         login = self.login_entry.get()
